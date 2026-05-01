@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍽️ רולטת צהריים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Playpen+Sans+Hebrew:wght@700&family=Rubik:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d14; --surface:#16161f; --surface2:#1e1e2a; --border:rgba(255,255,255,.07);
+  --orange:#ff6b35; --yellow:#ffd60a; --pink:#ff2d78; --teal:#00f5d4; --blue:#4cc9f0; --purple:#a78bfa;
+  --text:#f0f0f5; --muted:#7a7a96;
+  --font:'Heebo',sans-serif; --display:'Heebo',sans-serif;
+  --brass:#c9942a; --brass-lt:#f0c060; --brass-dk:#7a5010;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 15% 10%,rgba(255,107,53,.08) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 85% 90%,rgba(76,201,240,.07) 0%,transparent 60%);}
+.grain{position:fixed;inset:-200%;width:400%;height:400%;opacity:.28;pointer-events:none;z-index:1;animation:grain 8s steps(10) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(3%,2%)}40%{transform:translate(-2%,4%)}60%{transform:translate(4%,-2%)}80%{transform:translate(-3%,3%)}}
+
+.floaters{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;}
+.floater{position:absolute;opacity:0;animation:floatup linear infinite;}
+@keyframes floatup{0%{transform:translateY(110vh) rotate(0) scale(.6);opacity:0}8%{opacity:.18}90%{opacity:.08}100%{transform:translateY(-15vh) rotate(400deg) scale(1.3);opacity:0}}
+
+.page{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:32px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:24px;}
+
+/* ── HEADER ── */
+header{text-align:center;animation:fadedown .7s ease both;padding-top:12px;}
+@keyframes fadedown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;font-weight:600;}
+.site-title{font-family:'Playpen Sans Hebrew',cursive;font-size:clamp(2.8rem,9vw,5.4rem);line-height:1.15;overflow:visible;padding-top:0.1em;
+  display:flex;align-items:center;justify-content:center;gap:0.15em;
+  background:linear-gradient(135deg,var(--orange) 0%,var(--yellow) 50%,var(--pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:titleglow 3s ease-in-out infinite alternate;margin-bottom:8px;}
+.title-icon{font-size:1em;-webkit-text-fill-color:initial;filter:drop-shadow(0 0 10px rgba(255,214,10,.5));}
+@keyframes titleglow{from{filter:drop-shadow(0 0 20px rgba(255,107,53,.35))}to{filter:drop-shadow(0 0 50px rgba(255,214,10,.55))}}
+.site-sub{font-size:18px;color:var(--teal);max-width:360px;margin:0 auto;line-height:1.5;font-family:'Playpen Sans Hebrew',cursive;font-style:normal;font-weight:700;text-shadow:0 0 16px rgba(0,245,212,.4);}
+
+/* ── SHARED CARD ── */
+.card{
+  width:100%;background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);
+  animation:fadeup .7s ease both;
+}
+@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes flow{0%{background-position:0%}100%{background-position:300%}}
+.card-inner{padding:18px 20px 22px;}
+
+/* ── PREFS ── */
+.prefs{animation-delay:.3s;max-width:420px;width:100%;}
+.prefs-title{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.prefs-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.pref-rows{display:flex;flex-direction:column;gap:16px;}
+.pref-row{display:flex;flex-direction:column;gap:7px;}
+.pref-row-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.slider-wrap{display:flex;align-items:center;gap:8px;}
+.slider-end{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;min-width:56px;}
+.slider-end.right{text-align:right;}
+.sbadge{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--yellow);font-weight:800;min-width:26px;text-align:center;}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:3px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--yellow));cursor:pointer;
+  border:2px solid rgba(0,0,0,.4);box-shadow:0 0 10px rgba(255,107,53,.45);transition:transform .12s,box-shadow .2s;}
+.pref-hint{font-size:11px;color:var(--muted);margin-top:6px;font-style:italic;transition:color .2s;}
+
+/* segmented / pill controls */
+.seg-wrap{display:flex;gap:6px;flex-wrap:wrap;}
+.seg-btn{
+  flex:1;min-width:72px;
+  padding:7px 8px;border-radius:9px;border:1px solid var(--border);
+  background:rgba(255,255,255,.03);color:var(--muted);font-family:var(--font);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .15s;white-space:nowrap;text-align:center;
+}
+.seg-btn:hover{border-color:rgba(255,255,255,.22);color:var(--text);background:rgba(255,255,255,.07);}
+.seg-btn.active{
+  background:rgba(255,107,53,.18);
+  border-color:rgba(255,107,53,.6);
+  color:#ffb89a;
+  box-shadow:0 0 0 1px rgba(255,107,53,.25), inset 0 0 8px rgba(255,107,53,.1);
+  transform:scale(.97);
+}
+.seg-btn.active:hover{background:rgba(255,107,53,.22);border-color:rgba(255,107,53,.75);}
+
+/* ── MODE TOGGLE — matches seg-btn active ── */
+.mode-toggle-wrap{display:flex;justify-content:center;align-items:center;gap:10px;animation:fadeup .7s .1s ease both;}
+.mode-toggle{
+  display:flex;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:3px;gap:3px;
+}
+.mode-btn{
+  padding:8px 20px;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:var(--muted);font-family:var(--font);font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.mode-btn:hover{border-color:rgba(255,255,255,.22);color:var(--text);background:rgba(255,255,255,.07);}
+.mode-btn.active{
+  background:rgba(255,107,53,.18);
+  border-color:rgba(255,107,53,.6);
+  color:#ffb89a;
+  box-shadow:0 0 0 1px rgba(255,107,53,.25),inset 0 0 8px rgba(255,107,53,.1);
+  transform:scale(.97);
+}
+
+/* edit list link */
+.edit-link{
+  font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;
+  border:none;background:none;font-family:var(--font);padding:4px 8px;
+  border-radius:6px;transition:color .15s,background .15s;white-space:nowrap;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.edit-link:hover{color:var(--text);background:rgba(255,255,255,.04);}
+
+/* ── MACHINE SCENE ── */
+.machine-scene{
+  width:100%;display:flex;align-items:center;justify-content:center;
+  animation:fadeup .7s .05s ease both;position:relative;
+}
+.machine{
+  width:100%;max-width:520px;
+  background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.machine-inner{padding:20px 20px 18px;}
+
+/* ── 3D DRUMS ── */
+.reels-row{display:flex;gap:10px;margin-bottom:18px;align-items:center;}
+.drum-col{
+  flex:1;height:220px;border-radius:14px;
+  background:linear-gradient(180deg,#030305 0%,#070710 40%,#050508 60%,#030305 100%);
+  border:1px solid rgba(255,255,255,.12);
+  position:relative;overflow:hidden;
+  box-shadow:
+    inset 0 0 40px rgba(0,0,0,.9),
+    inset 0 2px 6px rgba(255,255,255,.04),
+    0 4px 20px rgba(0,0,0,.5);
+}
+@media(max-width:420px){.drum-col{height:170px;}}
+
+/* curved side shading — makes drum look cylindrical */
+.drum-col::before,.drum-col::after{content:'';position:absolute;z-index:20;pointer-events:none;}
+.drum-col::before{
+  top:0;left:0;right:0;height:72px;
+  background:linear-gradient(to bottom,
+    rgba(3,3,5,1) 0%,
+    rgba(3,3,5,.9) 20%,
+    rgba(3,3,5,.6) 50%,
+    transparent 100%);
+}
+.drum-col::after{
+  bottom:0;left:0;right:0;height:72px;
+  background:linear-gradient(to top,
+    rgba(3,3,5,1) 0%,
+    rgba(3,3,5,.9) 20%,
+    rgba(3,3,5,.6) 50%,
+    transparent 100%);
+}
+
+/* left/right edge shadow for cylinder illusion */
+.drum-col .drum-edge{
+  position:absolute;top:0;bottom:0;z-index:21;pointer-events:none;width:18%;
+}
+.drum-col .drum-edge.left{
+  left:0;
+  background:linear-gradient(to right,rgba(0,0,0,.55),transparent);
+}
+.drum-col .drum-edge.right{
+  right:0;
+  background:linear-gradient(to left,rgba(0,0,0,.55),transparent);
+}
+
+/* win line */
+.win-line{position:absolute;top:50%;left:0;right:0;height:100px;margin-top:-50px;
+  border-top:1px solid rgba(255,214,10,.22);border-bottom:1px solid rgba(255,214,10,.22);
+  background:linear-gradient(180deg,rgba(255,214,10,.06) 0%,rgba(255,214,10,.02) 50%,rgba(255,214,10,.06) 100%);
+  z-index:10;pointer-events:none;transition:all .3s;}
+.drum-col.locked .win-line{
+  border-color:var(--yellow);
+  background:linear-gradient(180deg,rgba(255,214,10,.12) 0%,rgba(255,214,10,.04) 50%,rgba(255,214,10,.12) 100%);
+  box-shadow:0 0 18px rgba(255,214,10,.35),inset 0 0 18px rgba(255,214,10,.06);
+  animation:winpulse 1.6s ease-in-out infinite;
+}
+@keyframes winpulse{
+  0%,100%{box-shadow:0 0 12px rgba(255,214,10,.2)}
+  50%{box-shadow:0 0 40px rgba(255,214,10,.6),0 0 80px rgba(255,160,0,.15)}
+}
+
+.drum-viewport{
+  position:absolute;inset:0;
+  perspective:600px;perspective-origin:50% 50%;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.drum-anchor{position:relative;width:100%;height:0;transform-style:preserve-3d;will-change:transform;}
+.drum-face{
+  position:absolute;width:100%;height:90px;top:-45px;left:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  backface-visibility:hidden;
+}
+/* subtle face divider lines on the drum */
+.drum-face::after{
+  content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;
+  background:rgba(255,255,255,.05);
+}
+.face-emoji{font-size:2.8rem;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));}
+.face-label{display:none;}
+@media(max-width:380px){.face-emoji{font-size:1.5rem;}.face-label{font-size:8px;}}
+.reel-divider{width:2px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.08),transparent);align-self:stretch;flex-shrink:0;border-radius:1px;}
+
+/* ── SPIN BUTTON ── */
+.controls{display:flex;gap:0;}
+.spin-btn{
+  flex:1;height:72px;border:none;border-radius:14px;
+  font-family:var(--font);font-size:20px;font-weight:800;letter-spacing:.05em;
+  cursor:pointer;position:relative;overflow:hidden;color:white;
+  /* smoother: fewer hard stops, more spread, radial-style blend */
+  background:linear-gradient(105deg,
+    #ff6b35 0%, #ff4080 20%, #c060f0 40%,
+    #4cc9f0 60%, #00e8b0 78%, #ffd60a 92%, #ff6b35 100%);
+  background-size:400% 100%;
+  animation:waterflow 8s ease-in-out infinite;
+  box-shadow:0 8px 32px rgba(255,107,53,.35),0 3px 10px rgba(0,0,0,.4);
+  transition:transform .12s,box-shadow .2s,filter .2s;
+}
+@keyframes waterflow{
+  0%   {background-position:0% 50%}
+  50%  {background-position:200% 50%}
+  100% {background-position:0% 50%}
+}
+.spin-btn:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(150,80,240,.4);filter:brightness(1.08);}
+.spin-btn:active{transform:scale(.98);}
+.spin-btn.spinning{
+  animation:waterflow 8s ease-in-out infinite, btn-breathe 2.8s ease-in-out infinite;
+  cursor:not-allowed;
+  filter:brightness(.75);
+}
+@keyframes btn-breathe{
+  0%,100%{box-shadow:0 0 6px 1px rgba(255,107,53,.3), 0 0 0 2px rgba(255,107,53,.2);}
+  50%    {box-shadow:0 0 50px 12px rgba(167,139,250,.9), 0 0 90px 20px rgba(167,139,250,.4), 0 0 0 3px rgba(167,139,250,.8);}
+}
+.btn-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;}
+.btn-label-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:rgba(0,0,0,.28);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  padding:8px 28px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.15);
+}
+.btn-label-main{
+  font-size:19px;font-weight:800;letter-spacing:.06em;line-height:1;
+  color:#fff;
+  text-shadow:
+    0 1px 3px rgba(0,0,0,.6),
+    0 0 12px rgba(0,0,0,.4);
+}
+.btn-label-sub{
+  font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.85);
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.dots{display:none;gap:6px;}
+.dots span{width:9px;height:9px;border-radius:50%;background:white;display:block;animation:dotb .55s ease-in-out infinite alternate;}
+.dots span:nth-child(2){animation-delay:.18s}.dots span:nth-child(3){animation-delay:.36s}
+@keyframes dotb{from{transform:translateY(0);opacity:.4}to{transform:translateY(-7px);opacity:1}}
+.spin-btn.spinning .dots{display:none;}
+.spin-btn.spinning .btn-label{display:none;}
+/* rolling dice during spin */
+.dice-roll{display:none;font-size:3.2rem;animation:dice-slide 0.7s ease-in-out infinite alternate;}
+@keyframes dice-slide{
+  from{transform:translateX(-18px) rotate(-20deg);}
+  to  {transform:translateX( 18px) rotate( 20deg);}
+}
+.spin-btn.spinning .dice-roll{display:inline-block;}
+.spin-btn.spinning .btn-label-wrap{display:none;}
+
+/* ── LEVER — modern minimal design ── */
+.lever-wrap{
+  position:absolute;right:calc(50% - 260px - 72px);top:50%;transform:translateY(-50%);
+  width:52px;display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;user-select:none;z-index:50;
+}
+/* hide lever on small screens — spin button is enough */
+@media(max-width:660px){.lever-wrap{display:none;}}
+.lever-arm{display:flex;flex-direction:column;align-items:center;transform-origin:bottom center;transition:transform .18s cubic-bezier(.4,0,.2,1);}
+.lever-arm.pulled{transform:rotate(28deg);}
+.lever-arm.release{animation:leverback .45s cubic-bezier(.34,1.4,.64,1) forwards;}
+@keyframes leverback{0%{transform:rotate(28deg)}55%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+
+/* ── KNOB: vivid red sphere + chrome shaft ── */
+.lever-knob{
+  width:46px;height:46px;border-radius:50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,220,200,.65) 0%, rgba(255,100,80,.3) 25%, transparent 42%),
+    radial-gradient(circle at 65% 70%, rgba(80,0,0,.7) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #ff1a00 0%, #cc0000 35%, #880000 65%, #3d0000 100%);
+  border:1.5px solid rgba(255,80,60,.25);
+  box-shadow:
+    0 8px 24px rgba(0,0,0,.75),
+    0 0 0 2px rgba(200,0,0,.6),
+    0 0 28px rgba(255,20,0,.45),
+    inset 0 2px 3px rgba(255,220,200,.2);
+  flex-shrink:0;position:relative;margin-bottom:-2px;
+  transition:box-shadow .2s,transform .12s;
+}
+.lever-knob::before{
+  content:'';position:absolute;top:16%;left:24%;
+  width:24%;height:16%;
+  background:radial-gradient(ellipse,rgba(255,255,255,.88) 0%,transparent 80%);
+  border-radius:50%;transform:rotate(-35deg);
+}
+.lever-knob::after{
+  content:'';position:absolute;bottom:4%;left:6%;right:6%;height:34%;
+  background:radial-gradient(ellipse,rgba(255,40,0,.65) 0%,transparent 72%);
+  border-radius:50%;filter:blur(3px);
+}
+.lever-wrap:hover .lever-knob{
+  box-shadow:
+    0 8px 28px rgba(0,0,0,.75),
+    0 0 0 2px rgba(255,30,0,.85),
+    0 0 44px rgba(255,20,0,.65),
+    inset 0 2px 3px rgba(255,220,200,.2);
+  transform:scale(1.08);
+}
+
+.lever-collar{
+  width:15px;height:10px;
+  background:linear-gradient(180deg,#c8c8c8 0%,#888 50%,#aaa 100%);
+  border-radius:2px;border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 1px 4px rgba(0,0,0,.6);flex-shrink:0;
+}
+.lever-shaft{
+  width:11px;height:100px;
+  background:linear-gradient(90deg,
+    #4a4a4a 0%,#8a8a8a 15%,#c8c8c8 30%,#e8e8e8 42%,
+    #f5f5f5 50%,#e0e0e0 58%,#b0b0b0 72%,#7a7a7a 86%,#484848 100%);
+  border-radius:6px;
+  box-shadow:2px 0 6px rgba(0,0,0,.55),-1px 0 2px rgba(255,255,255,.08);
+  flex-shrink:0;position:relative;
+}
+.lever-shaft::before{
+  content:'';position:absolute;top:0;bottom:0;left:22%;width:22%;
+  background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.3) 45%,rgba(255,255,255,.08) 100%);
+  border-radius:3px;
+}
+.lever-shaft::after{
+  content:'';position:absolute;bottom:13px;left:-4px;right:-4px;height:8px;
+  background:linear-gradient(90deg,#666 0%,#ccc 35%,#eee 50%,#ccc 65%,#666 100%);
+  border-radius:3px;border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 1px 4px rgba(0,0,0,.55);
+}
+.lever-mount{
+  width:32px;height:19px;
+  background:linear-gradient(180deg,#aaa 0%,#777 50%,#555 100%);
+  border-radius:4px 4px 8px 8px;border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);
+  position:relative;flex-shrink:0;
+}
+.lever-mount::before,.lever-mount::after{
+  content:'';position:absolute;top:5px;
+  width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#ddd,#888);
+  box-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+.lever-mount::before{left:5px;}.lever-mount::after{right:5px;}
+
+/* ── RESULT OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:16px;}
+.overlay.visible{display:flex;animation:overin .15s ease both;}
+@keyframes overin{from{opacity:0}to{opacity:1}}
+.result-close{position:absolute;top:16px;right:18px;font-size:28px;cursor:pointer;color:var(--muted);background:none;border:none;font-family:inherit;line-height:1;transition:color .15s,transform .15s;}
+.result-close:hover{color:var(--yellow);transform:scale(1.2);}
+.rcard{width:100%;max-width:540px;background:var(--surface2);border:1px solid rgba(255,214,10,.15);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 32px 80px rgba(0,0,0,.6);animation:cardin .2s cubic-bezier(.34,1.4,.64,1) both;}
+@keyframes cardin{from{transform:scale(.9) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.rbody{padding:32px 36px 30px;display:flex;gap:28px;align-items:center;}
+@media(max-width:500px){.rbody{flex-direction:column;align-items:center;padding:24px 18px 22px;gap:12px;text-align:center;}}
+.remoji{flex-shrink:0;font-size:6.5rem;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5)) drop-shadow(0 0 24px rgba(255,214,10,.2));animation:emojipop .25s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes emojipop{from{transform:scale(0) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.remoji.bounce{animation:emojiidle 3s ease-in-out infinite .3s;}
+@keyframes emojiidle{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}70%{transform:translateY(-3px)}}
+.rkicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:8px;}
+.rname{font-family:var(--display);font-size:clamp(1.8rem,5vw,3rem);line-height:1.05;background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.75) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px;}
+.rtype{font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:500;letter-spacing:.05em;}
+.rdesc{font-size:13px;line-height:1.7;color:#b0b0c8;}
+.rcuisine{display:inline-block;margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.25);border-radius:6px;padding:3px 10px;}
+
+/* ── GALLERY ── */
+.gallery{width:100%;animation:fadeup .7s .4s ease both;}
+.gallery-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;text-align:center;font-weight:600;}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 5px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;animation:chipin .35s cubic-bezier(.34,1.56,.64,1) both;}
+.chip:hover{transform:translateY(-3px) scale(1.04);border-color:rgba(255,107,53,.4);box-shadow:0 6px 18px rgba(255,107,53,.14);}
+@keyframes chipin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.chip-e{font-size:1.7rem;display:block;margin-bottom:3px;}
+.chip-n{font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block;}
+
+footer{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;animation:fadeup .7s .5s ease both;padding:0 16px;}
+footer a{color:var(--teal);text-decoration:none;}
+/* ── EDIT OVERLAY ── */
+.edit-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.88);align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;}
+.edit-overlay.visible{display:flex;}
+.edit-panel{
+  width:100%;max-width:560px;margin:auto;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.7);
+  animation:cardin .2s cubic-bezier(.34,1.4,.64,1) both;
+  position:relative;
+}
+.edit-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
+.edit-title{font-size:14px;font-weight:700;color:var(--text);}
+.edit-close{font-size:24px;cursor:pointer;color:var(--muted);background:none;border:none;font-family:inherit;line-height:1;transition:color .15s;}
+.edit-close:hover{color:var(--text);}
+.edit-tabs{display:flex;padding:10px 18px 0;gap:4px;border-bottom:1px solid var(--border);}
+.edit-tab{padding:6px 14px;border-radius:7px 7px 0 0;border:none;background:transparent;color:var(--muted);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.edit-tab.active{color:var(--text);border-bottom-color:var(--orange);}
+.edit-body{padding:14px 18px 18px;max-height:72vh;overflow-y:auto;}
+
+/* add section */
+.add-section{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;}
+.add-section-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px;}
+.add-row{display:flex;gap:8px;margin-bottom:10px;align-items:center;}
+.add-emoji-btn{
+  width:44px;height:44px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .15s,box-shadow .15s;flex-shrink:0;
+  position:relative;
+}
+.add-emoji-btn:hover{border-color:rgba(255,107,53,.5);box-shadow:0 0 10px rgba(255,107,53,.2);}
+.add-name{flex:1;width:100%;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);font-size:13px;padding:0 12px;outline:none;display:block;margin-bottom:10px;}
+.add-name:focus{border-color:rgba(255,107,53,.5);}
+.add-desc{width:100%;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);font-size:13px;padding:10px 12px;outline:none;resize:vertical;line-height:1.5;min-height:72px;display:block;margin-bottom:10px;}
+.add-desc:focus{border-color:rgba(255,107,53,.5);}
+/* large emoji-only protein/delivery buttons */
+.prot-btn{font-size:1.6rem !important;padding:8px 14px !important;line-height:1;min-width:52px !important;}
+
+/* XL version for main page */
+.prot-btn-xl{font-size:2rem !important;padding:10px 16px !important;line-height:1;min-width:60px !important;}
+
+/* horizontal prefs layout */
+.prefs-rows-horiz{display:flex;flex-direction:column;gap:16px;}
+.pref-col{display:flex;flex-direction:column;gap:10px;}
+.pref-col-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.seg-wrap-horiz{flex-wrap:nowrap;gap:8px;}
+.pref-col-divider{display:none;}
+@media(max-width:480px){.pref-col-divider{display:none;}.prefs-rows-horiz{gap:18px;}}
+.add-params{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.add-param-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.add-param-label{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;min-width:140px;}
+.add-param-slider-wrap{display:flex;align-items:center;gap:8px;flex:1;}
+.add-param-slider-wrap input{flex:1;}
+.add-btn-full{width:100%;height:38px;border-radius:9px;border:none;background:rgba(255,107,53,.2);color:var(--orange);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,opacity .15s;}
+.add-btn-full:hover:not(:disabled){background:rgba(255,107,53,.32);}
+.add-btn-full:disabled{opacity:.3;cursor:not-allowed;}
+
+/* emoji picker */
+.emoji-picker{
+  display:none;margin-top:8px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  max-height:300px;overflow-y:auto;
+}
+.emoji-picker.open{display:block;}
+.emoji-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;}
+.emoji-category{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:10px 0 5px;grid-column:1/-1;}
+.emoji-opt{font-size:1.4rem;text-align:center;cursor:pointer;padding:5px;border-radius:7px;transition:background .1s;border:none;background:transparent;line-height:1;}
+.emoji-opt:hover{background:rgba(255,255,255,.12);}
+
+/* item list */
+.item-list{display:flex;flex-direction:column;gap:3px;}
+.item-row{border-radius:10px;border:1px solid transparent;transition:border-color .12s;overflow:hidden;}
+.item-row:hover{border-color:var(--border);}
+.item-row.disabled .item-main{opacity:.4;}
+.item-main{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:default;}
+.item-toggle{width:32px;height:18px;border-radius:9px;border:none;position:relative;cursor:pointer;background:rgba(255,255,255,.1);flex-shrink:0;transition:background .2s;}
+.item-toggle.on{background:rgba(255,107,53,.55);}
+.item-toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:white;transition:transform .2s;}
+.item-toggle.on::after{transform:translateX(14px);}
+.item-emoji-disp{font-size:1.3rem;line-height:1;flex-shrink:0;}
+.item-name-cuisine{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0;}
+.item-name-disp{font-size:13px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-cuisine-disp{font-size:10px;color:var(--muted);font-weight:500;}
+/* param badges */
+.item-badges{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;}
+.pbadge{font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;white-space:nowrap;}
+.pb-heavy{background:rgba(255,107,53,.15);color:#ff9966;}
+.pb-cost {background:rgba(255,214,10,.15);color:#ffcc44;}
+.pb-prot {background:rgba(76,201,240,.15);color:#4cc9f0;}
+.pb-deliv{background:rgba(0,245,212,.12);color:#00f5d4;}
+.pb-go   {background:rgba(167,139,250,.12);color:#a78bfa;}
+/* edit / delete buttons */
+.item-actions{display:flex;gap:2px;flex-shrink:0;}
+.item-edit-btn,.item-del{width:26px;height:26px;border-radius:6px;border:none;background:transparent;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s;}
+.item-edit-btn{color:var(--muted);}.item-edit-btn:hover{color:var(--yellow);background:rgba(255,214,10,.1);}
+.item-del{color:var(--muted);}.item-del:hover{color:#ff4444;background:rgba(255,68,68,.1);}
+.item-del:disabled,.item-del[disabled]{opacity:.2;cursor:default;pointer-events:none;}
+
+/* inline param editor for existing items */
+.item-edit-panel{
+  display:none;padding:10px 12px 12px;background:rgba(0,0,0,.18);
+  border-top:1px solid var(--border);
+}
+.item-edit-panel.open{display:block;}
+.iep-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.iep-label{font-size:11px;font-weight:600;color:var(--muted);min-width:60px;white-space:nowrap;}
+.iep-slider-wrap{display:flex;align-items:center;gap:6px;flex:1;}
+.iep-slider-wrap input{flex:1;}
+.iep-seg{display:flex;gap:4px;flex-wrap:wrap;}
+.iep-seg .seg-btn{flex:none;padding:5px 8px;font-size:12px;min-width:auto;}
+.iep-cuisine,.iep-name{flex:1;height:32px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);font-size:13px;padding:0 10px;outline:none;}
+.iep-cuisine:focus,.iep-name:focus{border-color:rgba(255,107,53,.5);}
+.iep-row-desc{align-items:flex-start;}
+.iep-row-desc .iep-label{margin-top:6px;}
+.iep-desc{flex:1;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);font-size:13px;padding:8px 10px;outline:none;resize:vertical;line-height:1.5;min-height:64px;}
+.iep-desc:focus{border-color:rgba(255,107,53,.5);}
+.iep-save{width:100%;height:32px;margin-top:4px;border-radius:8px;border:none;background:rgba(255,107,53,.2);color:var(--orange);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s;}
+.iep-save:hover{background:rgba(255,107,53,.32);}
+
+/* ── Custom scrollbar for edit panel ── */
+.edit-body::-webkit-scrollbar,
+.emoji-picker::-webkit-scrollbar{width:6px;}
+.edit-body::-webkit-scrollbar-track,
+.emoji-picker::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:3px;}
+.edit-body::-webkit-scrollbar-thumb,
+.emoji-picker::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--orange),var(--pink));
+  border-radius:3px;
+}
+.edit-body::-webkit-scrollbar-thumb:hover,
+.emoji-picker::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--yellow),var(--orange));}
+
+.edit-note{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5;font-style:italic;}
+.cp{position:fixed;border-radius:2px;pointer-events:none;z-index:9999;animation:cfall linear forwards;}
+@keyframes cfall{0%{opacity:1}100%{transform:translateY(100vh) rotate(720deg) scale(.2);opacity:0}}
+
+/* RTL helpers */
+input[type=range]{direction:ltr;}
+.mode-toggle-wrap{flex-direction:row-reverse;}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  .page{padding:20px 12px 48px;gap:18px;}
+  .machine-inner{padding:14px 12px 14px;}
+  .reels-row{gap:6px;}
+  .drum-col{height:180px;}
+  .spin-btn{height:64px;}
+  .btn-label-main{font-size:17px;}
+  .btn-label-wrap{padding:7px 20px;}
+  .prefs-rows-horiz{flex-direction:column;gap:16px;}
+  .pref-col-divider{display:none;}
+  .pref-col{min-width:unset;}
+  .seg-wrap-horiz{flex-wrap:wrap;}
+  .prot-btn-xl{font-size:1.7rem !important;padding:8px 12px !important;min-width:50px !important;}
+  .mode-toggle-wrap{flex-wrap:wrap;gap:8px;}
+  .mode-btn{padding:7px 14px;font-size:13px;}
+  .rcard{border-radius:18px;}
+  .rbody{padding:24px 18px 20px;gap:14px;}
+  .remoji{font-size:5.5rem;}
+  .rname{font-size:clamp(1.6rem,6vw,2.4rem);}
+  .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px;}
+  .edit-panel{border-radius:16px;}
+  .edit-body{max-height:65vh;}
+  .result-close{top:12px;right:14px;font-size:24px;}
+}
+@media(max-width:380px){
+  .face-emoji{font-size:2rem;}
+  .drum-col{height:155px;}
+  .prot-btn-xl{font-size:1.5rem !important;padding:7px 10px !important;min-width:44px !important;}
+}
+
+/* ── LANG TOGGLE ── */
+.lang-toggle-row{display:flex;justify-content:flex-end;width:100%;animation:fadedown .7s ease both;}
+.lang-btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;padding:5px 12px;
+  font-family:var(--font);font-size:13px;font-weight:800;
+  color:var(--text);cursor:pointer;transition:all .15s;
+  letter-spacing:.08em;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.lang-btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1);box-shadow:0 4px 16px rgba(0,0,0,.3);}
+/* "EN" button — USA colors hint */
+.lang-btn[data-lang="en"]{
+  background:linear-gradient(135deg,#1a1a3e 0%,#0d2a6e 50%,#8b0000 100%);
+  border-color:rgba(180,0,0,.4);color:#fff;
+}
+/* "עב" button — Israel colors hint */
+.lang-btn[data-lang="he"]{
+  background:linear-gradient(135deg,#00247d 0%,#f5f5f5 50%,#00247d 100%);
+  border-color:rgba(0,36,125,.5);color:#00247d;
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grain"></div>
+<div class="floaters" id="floaters"></div>
+
+<div class="page">
+
+  <div class="lang-toggle-row">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+  </div>
+  <header>
+    <h1 class="site-title"><span class="title-icon">🎲</span><span data-i18n="title">רולטת צהריים</span></h1>
+    <p class="site-sub" data-i18n="subtitle">מה ההעדפות שלך לא.צ.?</p>
+  </header>
+
+  <!-- PREFS — above the toggle -->
+  <div class="card prefs">
+    <div class="card-inner">
+      <div class="prefs-rows-horiz">
+
+        <!-- Protein — multi-select -->
+        <div class="pref-col">
+          <div class="pref-col-label" data-i18n="proteinLabel">סוג אוכל</div>
+          <div class="seg-wrap seg-wrap-horiz" id="seg-protein">
+            <button class="seg-btn prot-btn-xl active" data-val="meat"   onclick="toggleSeg(this)">🥩</button>
+            <button class="seg-btn prot-btn-xl active" data-val="cheese" onclick="toggleSeg(this)">🧀</button>
+            <button class="seg-btn prot-btn-xl active" data-val="veggie" onclick="toggleSeg(this)">🌿</button>
+            <button class="seg-btn prot-btn-xl active" data-val="fish"   onclick="toggleSeg(this)">🐟</button>
+          </div>
+          <div class="pref-hint" id="protein-hint" data-i18n="proteinHint">🥩 בשר, 🧀 גבינה, 🌿 צמחוני, 🐟 דגים</div>
+        </div>
+
+        <div class="pref-col-divider"></div>
+
+        <!-- משלוח -->
+        <div class="pref-col">
+          <div class="pref-col-label" data-i18n="deliveryLabel">משלוח</div>
+          <div class="seg-wrap seg-wrap-horiz" id="seg-delivery">
+            <button class="seg-btn prot-btn-xl active" data-val="delivery" onclick="setSeg('delivery',this)">🛵</button>
+            <button class="seg-btn prot-btn-xl"        data-val="goout"    onclick="setSeg('delivery',this)">🚶</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE TOGGLE -->
+  <div class="mode-toggle-wrap">
+    <button class="edit-link" onclick="openEdit()"><span data-i18n="editList">✏️ ערוך רשימה</span></button>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="modeFood" onclick="setMode('food')"><span data-i18n="modeFoodBtn"><span data-i18n="tabFood">🍕 סוג אוכל</span></span></button>
+      <button class="mode-btn" id="modeRest" onclick="setMode('restaurant')"><span data-i18n="modeRestBtn">🏪 מסעדה</span></button>
+    </div>
+  </div>
+
+  <!-- EDIT OVERLAY -->
+  <div class="edit-overlay" id="editOverlay" onclick="closeEditOuter(event)">
+    <div class="edit-panel">
+      <div class="edit-header">
+        <span class="edit-title" id="editTitle">ערוך רשימת אוכל</span>
+        <button class="edit-close" onclick="closeEdit()">&times;</button>
+      </div>
+      <div class="edit-tabs">
+        <button class="edit-tab active" id="etFood" onclick="switchEditTab('food')">🍕 סוג אוכל</button>
+        <button class="edit-tab" id="etRest" onclick="switchEditTab('restaurant')"><span data-i18n="tabRest">🏪 מסעדות</span></button>
+      </div>
+      <div class="edit-body">
+
+        <!-- ADD NEW ITEM FORM -->
+        <div class="add-section">
+          <div class="add-section-title" data-i18n="addTitle">הוסף פריט חדש</div>
+
+          <!-- Row 1: emoji + name -->
+          <div class="add-row">
+            <button class="add-emoji-btn" id="addEmoji" onclick="pickEmoji(event)" title="Click to pick emoji">🍽️</button>
+            <input class="add-name" id="addName" type="text" oninput="checkAddReady()" placeholder="שם…" data-i18n-ph="namePh" maxlength="40">
+          </div>
+
+          <!-- EMOJI PICKER — flows inside add-section -->
+          <div class="emoji-picker" id="emojiPicker">
+            <div class="emoji-grid" id="emojiGrid"></div>
+          </div>
+
+          <!-- Row 2: cuisine full-width -->
+          <input class="add-name" id="addCuisine" type="text" oninput="checkAddReady()" placeholder="קטגוריה (למשל איטלקי, מזון מהיר...)" data-i18n-ph="cuisinePh" maxlength="30" style="margin-bottom:10px;">
+
+          <!-- Row 3: description -->
+          <textarea class="add-desc" id="addDesc" placeholder="תיאור — מה מיוחד כאן?" data-i18n-ph="descPh" maxlength="200" rows="3" oninput="checkAddReady()"></textarea>
+
+          <!-- Row 4: protein -->
+          <div class="add-params">
+            <div class="add-param-row">
+              <span class="add-param-label" data-i18n="addProteinLabel">סוג אוכל</span>
+              <div class="seg-wrap" id="addProteinSeg" style="flex:1">
+                <button class="seg-btn prot-btn" data-val="meat"   onclick="setAddProtein(this);checkAddReady()">🥩</button>
+                <button class="seg-btn prot-btn" data-val="cheese" onclick="setAddProtein(this);checkAddReady()">🧀</button>
+                <button class="seg-btn prot-btn" data-val="veggie" onclick="setAddProtein(this);checkAddReady()">🌿</button>
+                <button class="seg-btn prot-btn" data-val="fish"   onclick="setAddProtein(this);checkAddReady()">🐟</button>
+              </div>
+            </div>
+            <div class="add-param-row">
+              <span class="add-param-label" data-i18n="addDeliveryLabel">משלוח</span>
+              <div class="seg-wrap" id="addModesSeg" style="flex:1">
+                <button class="seg-btn prot-btn" data-val="delivery" onclick="this.classList.toggle('active');checkAddReady()">🛵</button>
+                <button class="seg-btn prot-btn" data-val="goout"    onclick="this.classList.toggle('active');checkAddReady()">🚶</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="add-btn-full" id="addBtnFull" onclick="addItem()" disabled><span data-i18n="addBtn">+ הוסף פריט</span></button>
+        </div>
+
+        <!-- ITEM LIST -->
+        <div class="item-list" id="itemList"></div>
+        <div class="edit-note"><span data-i18n="editNote">השינויים נשמרים אוטומטית בדפדפן (localStorage) — יישמרו גם לאחר רענון הדף</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MACHINE -->
+  <div class="machine-scene">
+    <div class="machine">
+      <div class="machine-inner">
+        <div class="reels-row">
+          <div class="drum-col" id="dc0"><div class="win-line"></div><div class="drum-edge left"></div><div class="drum-edge right"></div><div class="drum-viewport"><div class="drum-anchor" id="da0"></div></div></div>
+          <div class="reel-divider"></div>
+          <div class="drum-col" id="dc1"><div class="win-line"></div><div class="drum-edge left"></div><div class="drum-edge right"></div><div class="drum-viewport"><div class="drum-anchor" id="da1"></div></div></div>
+          <div class="reel-divider"></div>
+          <div class="drum-col" id="dc2"><div class="win-line"></div><div class="drum-edge left"></div><div class="drum-edge right"></div><div class="drum-viewport"><div class="drum-anchor" id="da2"></div></div></div>
+        </div>
+        <div class="controls">
+          <button class="spin-btn" id="spinbtn" onclick="spin()">
+            <div class="btn-inner">
+              <div class="btn-label-wrap">
+                <span class="btn-label-main" data-i18n="spinMain">יאללה, מה אוכלים?</span>
+                <span class="btn-label-sub" data-i18n="spinSub">היום קצר</span>
+              </div>
+              <span class="dice-roll">🎲</span>
+              <div class="dots"><span></span><span></span><span></span></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- RESULT OVERLAY -->
+  <div class="overlay" id="overlay" onclick="closeOverlay(event)">
+    <button class="result-close" onclick="closeOverlay(event)">&times;</button>
+    <div class="rcard">
+      <div class="rbody">
+        <div class="remoji" id="remoji">🍕</div>
+        <div>
+          <div class="rkicker" data-i18n="resultKicker">✦ ארוחת הצהריים המנצחת ✦</div>
+          <div class="rname" id="rname">Pizza</div>
+          <div class="rdesc" id="rdesc"></div>
+          <div class="rcuisine" id="rcuisine"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery" id="gallery" style="display:none">
+    <p class="gallery-label" data-i18n="galleryLabel">— סיבובים קודמים —</p>
+    <div class="gallery-grid" id="ggrid"></div>
+  </div>
+
+  <footer><span data-i18n="footer">נבנה ב-</span> ❤️ &nbsp;·&nbsp; <span>גיא שנון</span></footer>
+</div>
+
+<script>
+// protein: 'meat' | 'cheese' | 'veggie' | 'fish'
+// delivery: 1=delivery-perfect, 10=must-go-out
+const foodTypes = [
+  {name:"פיצה",         emoji:"🍕", cuisine:"איטלקי",              desc:"גבינה נמסה, קראסט פריך, אינסוף תוספות. הבחירה הפופולרית שתמיד עובדת.",            heavy:7,  protein:'cheese', delivery:4, cost:7, name_en:"Pizza", cuisine_en:"Italian", desc_en:"Gooey cheese, crispy crust, endless toppings. The crowd-pleaser that never fails."},
+  {name:"סושי",         emoji:"🍣", cuisine:"יפני",             desc:"דג טרי, אורז מתובל וקיק של וואסבי. נקי, מדויק וטעים להפליא.",        heavy:4,  protein:'fish',   delivery:6, cost:6, name_en:"Sushi", cuisine_en:"Japanese", desc_en:"Fresh fish, seasoned rice, and a kick of wasabi. Clean, precise, and delicious."},
+  {name:"טאקו",         emoji:"🌮", cuisine:"מקסיקני",              desc:"יצירות מופת קטנות. טורטייה, סלסה, כוסברה — שמחה טהורה בכל ביס.",             heavy:5,  protein:'meat',   delivery:4, cost:2, name_en:"Tacos", cuisine_en:"Mexican", desc_en:"Little masterpieces. Tortilla, salsa, cilantro — pure joy in every bite."},
+  {name:"המבורגר",        emoji:"🍔", cuisine:"אמריקאי",             desc:"פטי עסיסי, גבינה נמסה, לחמנייה רכה. מונומנט לאוכל מנחם.",              heavy:9,  protein:'meat',   delivery:3, cost:3, name_en:"Burger", cuisine_en:"American", desc_en:"Juicy patty, melted cheese, soft bun. A monument to comfort food."},
+  {name:"ראמן",         emoji:"🍜", cuisine:"יפני",             desc:"ציר עמוק, אטריות קפיציות, ביצה רכה. קערה שמחממת את הנשמה.",                 heavy:7,  protein:'meat',   delivery:5, cost:5, name_en:"Ramen", cuisine_en:"Japanese", desc_en:"Deep broth, springy noodles, soft egg. A bowl that warms the soul."},
+  {name:"סלט",         emoji:"🥗", cuisine:"בריא",              desc:"קערה יפה של ירוקים, דגנים וחלבונים. תרגיש טוב עם הבחירה הזאת.",         heavy:2,  protein:'veggie', delivery:3, cost:3, name_en:"Salad", cuisine_en:"Healthy", desc_en:"A beautiful bowl of greens, grains, and protein. Feel good about this choice."},
+  {name:"שווארמה",      emoji:"🥙", cuisine:"מזרח תיכוני",       desc:"בשר מסתובב על שיפוד, רוטב שום, חמוצים. עסלסל, מהנה, בלתי נשכח.",           heavy:8,  protein:'meat',   delivery:3, cost:2, name_en:"Shawarma", cuisine_en:"Middle Eastern", desc_en:"Rotating spit meat, garlic sauce, pickles. Messy, fun, unforgettable."},
+  {name:"ספגטי",     emoji:"🍝", cuisine:"איטלקי",              desc:"פסטה אל-דנטה ברוטב עשיר. פשוט תסובב ותאהב.",                          heavy:7,  protein:'cheese', delivery:6, cost:6, name_en:"Spaghetti", cuisine_en:"Italian", desc_en:"Al dente pasta in a rich sauce. Simple and absolutely satisfying."},
+  {name:"פוקה בול",     emoji:"🐟", cuisine:"הוואי",             desc:"טונה טרייה על אורז סושי עם תוספות צבעוניות. רענן ומרענן.",             heavy:3,  protein:'fish',   delivery:5, cost:5, name_en:"Poke Bowl", cuisine_en:"Hawaiian", desc_en:"Fresh tuna on sushi rice with colorful toppings. Refreshing and vibrant."},
+  {name:"פלאפל",       emoji:"🧆", cuisine:"מזרח תיכוני",       desc:"כדורי חומוס פריכים, טחינה, פיתה. ניצחון צמחוני שאין כמוהו.",          heavy:5,  protein:'veggie', delivery:4, cost:2, name_en:"Falafel", cuisine_en:"Middle Eastern", desc_en:"Crispy chickpea balls, tahini, pita. A vegetarian triumph."},
+  {name:"עוף מטוגן", emoji:"🍗", cuisine:"אמריקאי",             desc:"פריך בחוץ, עסיסי בפנים. בין נאשוויל חריף לדרומי קלאסי — תמיד כן.",          heavy:8,  protein:'meat',   delivery:3, cost:3, name_en:"Fried Chicken", cuisine_en:"American", desc_en:"Crispy outside, juicy inside. Nashville hot or Southern classic — always yes."},
+  {name:"פאד תאי",      emoji:"🍛", cuisine:"תאילנדי",                 desc:"אטריות אורז מוקפצות, בוטנים, ליים, תמרינד. מתוק, חמוץ, מלוח — מושלם.",               heavy:5,  protein:'meat',   delivery:4, cost:4, name_en:"Pad Thai", cuisine_en:"Thai", desc_en:"Stir-fried rice noodles, peanuts, lime, tamarind. Sweet, sour, salty — perfect."},
+  {name:"גריל צ'יז",emoji:"🧀", cuisine:"אמריקאי",             desc:"לחם קלוי בחמאה, גבינה נמסה. לפעמים הפשוט הוא הכי גאוני.",               heavy:6,  protein:'cheese', delivery:2, cost:3, name_en:"Grilled Cheese", cuisine_en:"American", desc_en:"Buttered toasted bread, melted cheese. Sometimes simple is the most genius."},
+  {name:"קארי",         emoji:"🍲", cuisine:"הודי",               desc:"תבלינים ארומטיים, רוטב קרמי, בשר רך על אורז בסמטי. עשיר ומחמם.",          heavy:8,  protein:'meat',   delivery:3, cost:4, name_en:"Curry", cuisine_en:"Indian", desc_en:"Aromatic spices, creamy sauce, tender meat on basmati rice. Rich and warming."},
+  {name:"בוריטו",      emoji:"🌯", cuisine:"מקסיקני",              desc:"פצצת טעמים עטופה. אורז, שעועית, בשר, גואקמולה — כל זה ביד אחת.",              heavy:8,  protein:'meat',   delivery:3, cost:3, name_en:"Burrito", cuisine_en:"Mexican", desc_en:"Flavor bomb wrapped up. Rice, beans, meat, guac — all in one hand."},
+  {name:"דים סאם",       emoji:"🥟", cuisine:"סיני",              desc:"כיסנים עדינים, אידוי בסלסלות במבוק. הכי טוב בחברה טובה.",              heavy:5,  protein:'meat',   delivery:8, cost:5, name_en:"Dim Sum", cuisine_en:"Chinese", desc_en:"Delicate dumplings, bamboo steamers. Best enjoyed with great company."},
+  {name:"טוסט אבוקדו", emoji:"🥑", cuisine:"קפה",          desc:"אבוקדו מרוסק, פלפל צ'ילי, ביצת פוצ'ד על לחם שאור. אנרגיית בראנץ'.",                heavy:3,  protein:'veggie', delivery:4, cost:4, name_en:"Avocado Toast", cuisine_en:"Café", desc_en:"Smashed avocado, chili flakes, poached egg on sourdough. Peak brunch energy."},
+  {name:"הוט דוג",       emoji:"🌭", cuisine:"מזון מהיר",             desc:"נקניקייה בקר פריכה, חרדל, ירקות. קלאסיקה מוערכת שתמיד מספקת.",           heavy:6,  protein:'meat',   delivery:3, cost:1, name_en:"Hot Dog", cuisine_en:"Fast Food", desc_en:"Crispy beef frank, mustard, veggies. An underrated classic that always delivers."},
+  {name:"באן מי",       emoji:"🥖", cuisine:"וייטנאמי",           desc:"באגט צרפתי פוגש טעמים אסיאתיים. דיקון כבוש, יאלאפניו — גאוני.", heavy:5,  protein:'meat',   delivery:3, cost:2, name_en:"Banh Mi", cuisine_en:"Vietnamese", desc_en:"French baguette meets Asian flavors. Pickled daikon, jalapeño — genius."},
+  {name:"סטייק",         emoji:"🥩", cuisine:"אמריקאי",             desc:"צלוי בדיוק, נח, פרוס. עשיר ומספק להפליא. מגיע לך.",               heavy:10, protein:'meat',   delivery:9, cost:9, name_en:"Steak", cuisine_en:"American", desc_en:"Perfectly seared, rested, sliced. Rich and deeply satisfying. You earned it."},
+  {name:"פיש אנד צ'יפס",  emoji:"🐡", cuisine:"בריטי",              desc:"דג מטוגן בבלילת זהב, צ'יפס עבה, חומץ. קלאסיקה נצחית.",                 heavy:8,  protein:'fish',   delivery:5, cost:4, name_en:"Fish & Chips", cuisine_en:"British", desc_en:"Golden battered fish, thick chips, malt vinegar. A timeless classic."},
+  {name:"סלט יווני",   emoji:"🫒", cuisine:"ים תיכוני",        desc:"זיתים, פטה, מלפפון, עגבנייה, בצל אדום ושמן זית. קיץ בקערה.",                     heavy:2,  protein:'cheese', delivery:4, cost:3, name_en:"Greek Salad", cuisine_en:"Mediterranean", desc_en:"Olives, feta, cucumber, tomato, red onion, olive oil. Summer in a bowl."},
+  {name:"ראפ ירקות",   emoji:"🫔", cuisine:"בריא",              desc:"חומוס, פלפלים קלויים, תרד, אבוקדו בלחם מחיטה מלאה. נקי ומשביע.",      heavy:3,  protein:'veggie', delivery:3, cost:3, name_en:"Veggie Wrap", cuisine_en:"Healthy", desc_en:"Hummus, roasted peppers, spinach, avocado in whole-wheat wrap. Clean and filling."},
+  {name:"לובסטר רול",  emoji:"🦞", cuisine:"פירות ים",              desc:"לחמנייה חמאתית ממולאת לובסטר קר ומיונז. פינוק חופי אמיתי.",            heavy:6,  protein:'fish',   delivery:8, cost:9, name_en:"Lobster Roll", cuisine_en:"Seafood", desc_en:"Buttery bun stuffed with cold lobster and mayo. A real coastal treat."},
+];
+
+const restaurants = [
+  {name:"המבורגריה",     emoji:"🍔", cuisine:"אמריקאי",      desc:"המבורגר כפול שכבות, גבינה מטפטפת, מגש פלסטיק אדום. מקום כיפי ואמיתי.",   heavy:9,  protein:'meat',   delivery:3, cost:3, name_en:"Burger Joint", cuisine_en:"American", desc_en:"Double-stacked, cheese-dripped, red plastic tray. Fun and authentic."},
+  {name:"פיצרייה",         emoji:"🍕", cuisine:"איטלקי",          desc:"תנור עצים, מוצרלה בועתית, בזיל מעל. עוגן הנוחות המקורי.",              heavy:7,  protein:'cheese', delivery:4, cost:4, name_en:"Pizzeria", cuisine_en:"Italian", desc_en:"Wood-fired oven, bubbling mozzarella, fresh basil. The original comfort spot."},
+  {name:"בר סושי",        emoji:"🍣", cuisine:"יפני",     desc:"דלפק אומאקאסה, תפיסות טריות, סאקה אופציונלי. מדויק ומספק.",              heavy:4,  protein:'fish',   delivery:7, cost:7, name_en:"Sushi Bar", cuisine_en:"Japanese", desc_en:"Omakase counter, fresh catch, optional sake. Precise and satisfying."},
+  {name:"טאקריה",         emoji:"🌮", cuisine:"מקסיקני",          desc:"מקום קטן, מוסיקה חזקה, אל-פסטור הכי טוב שאכלת. מזומן בלבד.",                   heavy:5,  protein:'meat',   delivery:4, cost:2, name_en:"Taqueria", cuisine_en:"Mexican", desc_en:"Small spot, loud music, the best al-pastor you've ever tasted. Cash only."},
+  {name:"מסעדת ראמן",       emoji:"🍜", cuisine:"יפני",     desc:"חלונות מאודים, ציר טונקוטסו, ביצה 6 דקות. לחמם את הנשמה.",            heavy:7,  protein:'meat',   delivery:6, cost:5, name_en:"Ramen Shop", cuisine_en:"Japanese", desc_en:"Steamy windows, tonkotsu broth, 6-minute egg. Warm your soul."},
+  {name:"בר סלטים",        emoji:"🥗", cuisine:"בריא",            desc:"בנה בעצמך, בסיס דגנים, 40 תוספות. סגולי אבל מפתיע.",         heavy:2,  protein:'veggie', delivery:3, cost:4, name_en:"Salad Bar", cuisine_en:"Healthy", desc_en:"Build your own, grain base, 40 toppings. Virtuous but surprisingly filling."},
+  {name:"מטבח הודי",   emoji:"🍛", cuisine:"הודי",       desc:"קארי ריחני, נאן טרי, לאסי מנגו. חוויה חושנית מלאה.",                     heavy:8,  protein:'meat',   delivery:3, cost:5, name_en:"Indian Kitchen", cuisine_en:"Indian", desc_en:"Fragrant curry, fresh naan, mango lassi. A full sensory experience."},
+  {name:"עמדת שווארמה",   emoji:"🥙", cuisine:"מזרח תיכוני",   desc:"שיפוד מסתובב, טחינה מטפטפת, פיתה חמה מהגריל. אוכל רחוב מושלם.",      heavy:8,  protein:'meat',   delivery:3, cost:2, name_en:"Shawarma Stand", cuisine_en:"Middle Eastern", desc_en:"Rotating spit, dripping tahini, warm pita from the grill. Perfect street food."},
+  {name:"חנות פלאפל",     emoji:"🧆", cuisine:"מזרח תיכוני",   desc:"כדורים פריכים, עשבי תיבול טריים, כבישים. האייקון הצמחוני.",                   heavy:5,  protein:'veggie', delivery:4, cost:2, name_en:"Falafel Shop", cuisine_en:"Middle Eastern", desc_en:"Crispy balls, fresh herbs, pickles. The vegetarian landmark."},
+  {name:"טראטוריה איטלקית",emoji:"🍝", cuisine:"איטלקי",        desc:"מפות משובצות, יין הבית, פסטה שמאלצת אותך לעבור לאיטליה.",             heavy:7,  protein:'cheese', delivery:8, cost:7, name_en:"Italian Trattoria", cuisine_en:"Italian", desc_en:"Checkered tablecloths, house wine, pasta that makes you want to move to Italy."},
+  {name:"בר פוקה",         emoji:"🐟", cuisine:"הוואי",           desc:"טונה, אדממה, מיונז סריראצ'ה, קראנץ' שומשום. טרי ומרגש.",       heavy:3,  protein:'fish',   delivery:5, cost:5, name_en:"Poke Bar", cuisine_en:"Hawaiian", desc_en:"Tuna, edamame, sriracha mayo, sesame crunch. Fresh and exciting."},
+  {name:"הזמנה סינית",  emoji:"🥡", cuisine:"סיני",            desc:"אביבית, אורז מטוגן, מרק כיסנים. הקלאסיקה שתמיד מגיעה.",       heavy:6,  protein:'meat',   delivery:2, cost:3, name_en:"Chinese Takeout", cuisine_en:"Chinese", desc_en:"Spring rolls, fried rice, dumpling soup. The classic that always delivers."},
+  {name:"דלי כריכים",    emoji:"🥪", cuisine:"אמריקאי",              desc:"כריך גבוה על לחם שאור, חמוצים בצד. אנרגיית דלי ניו-יורקי.",                    heavy:5,  protein:'meat',   delivery:4, cost:3, name_en:"Sandwich Deli", cuisine_en:"American", desc_en:"Stacked high on sourdough, pickles on the side. New York deli energy."},
+  {name:"בית דים סאם",    emoji:"🥟", cuisine:"סיני",          desc:"סלסלות במבוק, עגלות, כיסנים אינסופיים. טקס יום ראשון.",                     heavy:5,  protein:'meat',   delivery:9, cost:5, name_en:"Dim Sum House", cuisine_en:"Chinese", desc_en:"Bamboo steamers, trolley carts, endless dumplings. A Sunday ritual."},
+  {name:"גריל פירות ים",    emoji:"🦞", cuisine:"פירות ים",     desc:"חמאת לימון, מפות לבנות, צדפות כמנה ראשונה. אוכל לפינוק עצמי.",           heavy:6,  protein:'fish',   delivery:9, cost:9, name_en:"Seafood Grill", cuisine_en:"Seafood", desc_en:"Lemon butter, white tablecloths, oysters as a starter. Self-treat energy."},
+  {name:"גריל צ'יז",   emoji:"🧀", cuisine:"אמריקאי",        desc:"שישה סוגי גבינה, אופציית שמן כמהין, מרק עגבניות לטבילה.",   heavy:6,  protein:'cheese', delivery:3, cost:3, name_en:"Grilled Cheese", cuisine_en:"American", desc_en:"Six cheese blend, truffle oil option, tomato soup for dipping."},
+  {name:"מקום הראפים",       emoji:"🌯", cuisine:"בריא",           desc:"טורטייה מחיטה מלאה, כל ירק שאפשר, רוטב טחינה. מהיר ונקי.", heavy:3,  protein:'veggie', delivery:3, cost:3, name_en:"Wrap Place", cuisine_en:"Healthy", desc_en:"Whole-wheat tortilla, every vegetable imaginable, tahini dressing. Fast and clean."},
+  {name:"פיש אנד צ'יפס",     emoji:"🐡", cuisine:"בריטי",          desc:"עטיפת נייר, חומץ שעורה, רוח ים מרומזת. נצחי ומרגיע.",                      heavy:8,  protein:'fish',   delivery:5, cost:4, name_en:"Fish & Chips", cuisine_en:"British", desc_en:"Paper wrapping, malt vinegar, implied sea breeze. Timeless."},
+  {name:"עוף מטוגן",    emoji:"🍗", cuisine:"אמריקאי",      desc:"מושרה בחמאת חלב, מטוגן בלחץ, מוגש בדלי אדום. שמחה טהורה.",                   heavy:8,  protein:'meat',   delivery:3, cost:3, name_en:"Fried Chicken", cuisine_en:"American", desc_en:"Buttermilk brined, pressure fried, served in a red bucket. Pure joy."},
+  {name:"בית סטייק",       emoji:"🥩", cuisine:"אמריקאי",    desc:"ריבאיי מיושן, חמאת מח עצם, וויסקי על הסלעים. אירוע אמיתי.",             heavy:10, protein:'meat',   delivery:9, cost:10, name_en:"Steakhouse", cuisine_en:"American", desc_en:"Dry-aged ribeye, bone marrow butter, whiskey on the rocks. A real occasion."},
+  {name:"טברנה יוונית",    emoji:"🫒", cuisine:"ים תיכוני",    desc:"צלחות מזה, חלומי קלוי, פיתה טרייה. ויב צהריים עצלני ומופלא.",               heavy:4,  protein:'cheese', delivery:6, cost:5, name_en:"Greek Taverna", cuisine_en:"Mediterranean", desc_en:"Mezze plates, grilled halloumi, fresh pita. A lazy, wonderful lunch vibe."},
+  {name:"מטבח תאילנדי",     emoji:"🥡", cuisine:"תאילנדי",         desc:"פאד סיאו, סלט פפאיה, תה תאי קר. טעמים חזקים בכל ביס.",              heavy:5,  protein:'meat',   delivery:4, cost:4, name_en:"Thai Kitchen", cuisine_en:"Thai", desc_en:"Pad see ew, green papaya salad, iced Thai tea. Bold flavors every time."},
+  {name:"קפה טבעוני",       emoji:"🥑", cuisine:"טבעוני",        desc:"טאקו ג'קפרוט, גבינת קשיו, ואף אחד לא מתגעגע לבשר.",                  heavy:3,  protein:'veggie', delivery:4, cost:4, name_en:"Vegan Café", cuisine_en:"Plant-Based", desc_en:"Jackfruit tacos, cashew cheese — and nobody misses the meat."},
+  {name:"שאק לובסטר",    emoji:"🦞", cuisine:"פירות ים",          desc:"סינרי פלסטיק, חמאה בכל מקום, לחמנייה לובסטר ובירה קרה.",             heavy:6,  protein:'fish',   delivery:7, cost:7, name_en:"Lobster Shack", cuisine_en:"Seafood", desc_en:"Plastic bibs, butter everywhere, lobster roll and cold beer. Peak summer."},
+];
+
+// ── State ──
+
+// ── Item text helper ──
+function iName(f)    { return (currentLang==='en' && f.name_en)    ? f.name_en    : f.name; }
+function iCuisine(f) { return (currentLang==='en' && f.cuisine_en) ? f.cuisine_en : (f.cuisine||''); }
+function iDesc(f)    { return (currentLang==='en' && f.desc_en)    ? f.desc_en    : (f.desc||''); }
+let currentMode = 'food';
+let prefProteins = new Set(['meat','cheese','veggie','fish']); // all selected by default
+let prefמשלוח = 'delivery'; // default to delivery
+let spinning = false;
+let history = [];
+const rafIds = [null,null,null];
+const drumRot = [0,0,0];
+const anchors = [document.getElementById('da0'),document.getElementById('da1'),document.getElementById('da2')];
+
+// drum constants
+const FACE_H = 90;
+const R = 220; // fixed radius — keeps face size constant regardless of item count
+let currentFoods = foodTypes;
+let N = currentFoods.length;
+let ANGLE = 360 / N;
+
+// ── Sliders ──
+function us(el, id) {
+  const badge = document.getElementById(id);
+  if (badge) badge.textContent = el.value;
+  const p = ((el.value-1)/9*100).toFixed(1);
+  el.style.background = `linear-gradient(to right,#ff6b35 ${p}%,rgba(255,255,255,.07) ${p}%)`;
+}
+// Only init the main pref sliders (sh, sc, ss, sf) — not the edit-form ones
+['sh','sc','ss','sf'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) us(el, 'b' + id[1]);
+});
+
+// ── Multi-select toggle (protein) ──
+function toggleSeg(btn) {
+  btn.classList.toggle('active');
+  const val = btn.dataset.val;
+  if (prefProteins.has(val)) prefProteins.delete(val);
+  else prefProteins.add(val);
+  const hint = document.getElementById('protein-hint');
+  if (!hint) return;
+  const t = TRANSLATIONS[currentLang];
+  if (!hint) return;
+  if (prefProteins.size === 0)  hint.textContent = t.proteinHintNone;
+  else if (prefProteins.size === 4) hint.textContent = t.proteinHintAll;
+  else {
+    const labels = {meat:'🥩 ' + (currentLang==='he'?'בשר':'Meat'), cheese:'🧀 ' + (currentLang==='he'?'גבינה':'Cheese'), veggie:'🌿 ' + (currentLang==='he'?'צמחוני':'Veggie'), fish:'🐟 ' + (currentLang==='he'?'דגים':'Fish')};
+    hint.textContent = [...prefProteins].map(p=>labels[p]||p).join(', ');
+  }
+}
+
+// ── Single-select (delivery) — clicking active again = deselect ──
+function setSeg(group, btn) {
+  const container = document.getElementById('seg-' + group);
+  const wasActive = btn.classList.contains('active');
+  container.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  if (!wasActive) {
+    btn.classList.add('active');
+    prefמשלוח = btn.dataset.val;
+  } else {
+    prefמשלוח = 'any';
+  }
+}
+
+// ── Mode toggle ──
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('modeFood').classList.toggle('active', mode==='food');
+  document.getElementById('modeRest').classList.toggle('active', mode==='restaurant');
+  currentFoods = mode==='food' ? foodTypes : restaurants;
+  N = currentFoods.length;
+  ANGLE = 360 / N;
+  buildDrums(true); // reset to ? when switching mode
+  // reset rotations
+  for(let r=0;r<3;r++){drumRot[r]=0;anchors[r].style.transform='rotateX(0deg)';}
+  document.getElementById('dc0').classList.remove('locked');
+  document.getElementById('dc1').classList.remove('locked');
+  document.getElementById('dc2').classList.remove('locked');
+}
+
+// ── Build drums ──
+const MIN_FACES = 16;
+let drumsReady = false; // false = show ? placeholder until first spin
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildDrums(showPlaceholder) {
+  if(showPlaceholder) {
+    // Show a single "?" face centered on each wheel
+    for(let r=0;r<3;r++){
+      anchors[r].innerHTML='';
+      const face=document.createElement('div'); face.className='drum-face';
+      face.innerHTML=`<span class="face-emoji" style="font-size:2.2rem;opacity:.6">❓</span>`;
+      face.style.transform=`rotateX(0deg) translateZ(${R}px)`;
+      anchors[r].appendChild(face);
+      drumRot[r]=0; anchors[r].style.transform=`rotateX(0deg)`;
+    }
+    return;
+  }
+  // Each reel gets its own shuffled order so icons appear in different sequences
+  for(let r=0;r<3;r++){
+    const reelOrder = shuffleArray(currentFoods);
+    const nFill = Math.max(reelOrder.length, Math.ceil(MIN_FACES / reelOrder.length) * reelOrder.length);
+    const fillAngle = 360 / nFill;
+    anchors[r].innerHTML='';
+    for(let i=0;i<nFill;i++){
+      const f=reelOrder[i % reelOrder.length];
+      const face=document.createElement('div'); face.className='drum-face';
+      face.innerHTML=`<span class="face-emoji">${f.emoji}</span><span class="face-label">${f.name}</span>`;
+      face.style.transform=`rotateX(${i*fillAngle}deg) translateZ(${R}px)`;
+      anchors[r].appendChild(face);
+    }
+  }
+}
+buildDrums(true); // start with ? placeholder
+
+// ── Floaters ──
+const FE=['🍕','🍔','🌮','🍜','🍣','🥗','🌯','🍛','🍗','🥙','🧆','🍝','🥟','🥑','🌭','🧀','🥩','🍲','🦞','🫒'];
+const floatersEl=document.getElementById('floaters');
+function spawnF(){
+  const el=document.createElement('div');el.className='floater';
+  el.textContent=FE[Math.floor(Math.random()*FE.length)];
+  el.style.left=Math.random()*100+'vw';el.style.fontSize=(1.1+Math.random()*1.6)+'rem';
+  const d=9+Math.random()*13;el.style.animationDuration=d+'s';el.style.animationDelay=(Math.random()*-d)+'s';
+  floatersEl.appendChild(el);setTimeout(()=>el.remove(),(d+2)*1000);
+}
+for(let i=0;i<14;i++)spawnF();setInterval(spawnF,1100);
+
+// ── Weighted pick ──
+function pickWeighted(){
+  let proteinScore1 = 1, delivScore1 = 1;
+  const weights = currentFoods.map(f => {
+    let ps = 1;
+    if (prefProteins.size > 0) ps = prefProteins.has(f.protein) ? 1 : 0.04;
+    let ds = 1;
+    if (prefמשלוח === 'delivery') ds = 1 - ((f.delivery||5) - 1) / 9;
+    if (prefמשלוח === 'goout')    ds = ((f.delivery||5) - 1) / 9;
+    return Math.pow((ps + ds) / 2, 3) + 0.02;
+  });
+  const t = weights.reduce((a,b)=>a+b,0);
+  let rv = Math.random()*t;
+  for(let i=0;i<N;i++){rv-=weights[i];if(rv<=0)return i;}
+  return N-1;
+}
+
+// ── Spin ──
+function spin(){
+  if(spinning)return;
+  spinning=true;
+
+  const btn=document.getElementById('spinbtn');
+  btn.classList.add('spinning');
+  for(let r=0;r<3;r++) document.getElementById('dc'+r).classList.remove('locked');
+  document.getElementById('overlay').classList.remove('visible');
+
+  const winIdx=pickWeighted();
+  const winFood=currentFoods[winIdx];
+  const laps=[4,5,6];
+  const DURS=[2000,2600,3200];
+  let doneCount=0;
+
+  function ease(t){return 1-Math.pow(1-t,4);}
+
+  for(let r=0;r<3;r++){
+    const ri=r;
+    const startRot=drumRot[ri];
+    const baseTarget=-(winIdx*ANGLE);
+    let endRot=baseTarget-laps[ri]*360;
+    while(endRot>startRot-laps[ri]*360) endRot-=360;
+    const dur=DURS[ri],t0=performance.now();
+
+    cancelAnimationFrame(rafIds[ri]);
+    (function go(r2,sR,eR,duration,start){
+      return function frame(now){
+        const p=Math.min((now-start)/duration,1);
+        const y=sR+(eR-sR)*ease(p);
+        drumRot[r2]=y;
+        anchors[r2].style.transform=`rotateX(${y}deg)`;
+        if(p<1){rafIds[r2]=requestAnimationFrame(frame);return;}
+        drumRot[r2]=baseTarget-laps[r2]*360;
+        anchors[r2].style.transform=`rotateX(${drumRot[r2]}deg)`;
+        document.getElementById('dc'+r2).classList.add('locked');
+        doneCount++;
+        if(doneCount===3){
+          spinning=false;
+          btn.classList.remove('spinning');
+          showResult(winFood);
+          spawnConfetti();
+        }
+      };
+    })(ri,startRot,endRot,dur,t0)(t0);
+  }
+}
+
+function showResult(food, addToHistory=true){
+  const ew=document.getElementById('remoji');
+  ew.textContent=food.emoji;ew.classList.remove('bounce');void ew.offsetWidth;
+  document.getElementById('rname').textContent=iName(food);
+  document.getElementById('rdesc').textContent=iDesc(food);
+  const rc=document.getElementById('rcuisine');
+  const cuis=iCuisine(food);
+  if(cuis){rc.textContent=cuis;rc.style.display='inline-block';}else{rc.style.display='none';}
+  document.getElementById('overlay').classList.add('visible');
+  setTimeout(()=>ew.classList.add('bounce'),300);
+  if(addToHistory){ history.unshift(food); updateGallery(); }
+}
+function closeOverlay(e){
+  if(e.target===document.getElementById('overlay')||e.target.classList.contains('result-close'))
+    document.getElementById('overlay').classList.remove('visible');
+}
+function updateGallery(){
+  const sec=document.getElementById('gallery'),grid=document.getElementById('ggrid');
+  if(history.length)sec.style.display='';
+  grid.innerHTML='';
+  history.slice(0,10).forEach((f,i)=>{
+    const d=document.createElement('div');d.className='chip';d.style.animationDelay=(i*.05)+'s';
+    d.innerHTML=`<span class="chip-e">${f.emoji}</span><span class="chip-n">${iName(f)}</span>`;
+    d.title='Click to view details';
+    d.onclick=()=>showResult(f, false);
+    grid.appendChild(d);
+  });
+}
+function spawnConfetti(){
+  const cols=['#ff6b35','#ffd60a','#ff2d78','#00f5d4','#4cc9f0','#fff','#a78bfa'];
+  for(let i=0;i<70;i++){
+    const el=document.createElement('div');el.className='cp';
+    const a=(Math.random()-.5)*340,d=80+Math.random()*260;
+    el.style.cssText=`left:${20+Math.random()*60}vw;top:45vh;width:${5+Math.random()*8}px;height:${5+Math.random()*8}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.3+Math.random()*1.6}s;animation-delay:${Math.random()*.25}s;transform:translate(${Math.cos(a/57.3)*d}px,-10px);`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3200);
+  }
+}
+
+// ── EDIT / LIST MANAGEMENT ──
+const LS_DISABLED_FOOD  = 'lr_disabled_food';
+const LS_DISABLED_REST  = 'lr_disabled_rest';
+const LS_CUSTOM_FOOD    = 'lr_custom_food';
+const LS_CUSTOM_REST    = 'lr_custom_rest';
+const LS_OVERRIDES_FOOD = 'lr_overrides_food'; // {name: {heavy,cost,protein}}
+const LS_OVERRIDES_REST = 'lr_overrides_rest';
+
+let disabledFood  = new Set(JSON.parse(localStorage.getItem(LS_DISABLED_FOOD)  || '[]'));
+let disabledRest  = new Set(JSON.parse(localStorage.getItem(LS_DISABLED_REST)  || '[]'));
+let customFood    = JSON.parse(localStorage.getItem(LS_CUSTOM_FOOD)  || '[]');
+let customRest    = JSON.parse(localStorage.getItem(LS_CUSTOM_REST)  || '[]');
+let overridesFood = JSON.parse(localStorage.getItem(LS_OVERRIDES_FOOD) || '{}');
+let overridesRest = JSON.parse(localStorage.getItem(LS_OVERRIDES_REST) || '{}');
+
+function save() {
+  localStorage.setItem(LS_DISABLED_FOOD,  JSON.stringify([...disabledFood]));
+  localStorage.setItem(LS_DISABLED_REST,  JSON.stringify([...disabledRest]));
+  localStorage.setItem(LS_CUSTOM_FOOD,    JSON.stringify(customFood));
+  localStorage.setItem(LS_CUSTOM_REST,    JSON.stringify(customRest));
+  localStorage.setItem(LS_OVERRIDES_FOOD, JSON.stringify(overridesFood));
+  localStorage.setItem(LS_OVERRIDES_REST, JSON.stringify(overridesRest));
+}
+
+// Merge overrides into a food object
+function resolveItem(f, isFood) {
+  const ov = (isFood ? overridesFood : overridesRest)[f.name];
+  if (!ov) return f;
+  const resolved = {...f, ...ov};
+  // displayName overrides the shown name but keeps original name as the key
+  if (ov.displayName) resolved.name = ov.displayName;
+  return resolved;
+}
+
+function getActiveFoods() {
+  const isFood   = currentMode === 'food';
+  const base     = isFood ? foodTypes : restaurants;
+  const disabled = isFood ? disabledFood : disabledRest;
+  const custom   = isFood ? customFood   : customRest;
+  return [
+    ...base.filter(f => !disabled.has(f.name)).map(f => resolveItem(f, isFood)),
+    ...custom
+  ];
+}
+
+// ── Override pickWeighted ──
+function pickWeighted() {
+  const active = getActiveFoods();
+  if (!active.length) return 0;
+  const weights = active.map(f => {
+    let ps = 1;
+    if (prefProteins.size > 0) ps = prefProteins.has(f.protein) ? 1 : 0.04;
+    let ds = 1;
+    if (prefמשלוח === 'delivery' || prefמשלוח === 'goout') {
+      const fm = getModes(f);
+      ds = fm.includes(prefמשלוח) ? 1 : 0.05;
+    }
+    return Math.pow((ps + ds) / 2, 3) + 0.02;
+  });
+  const t = weights.reduce((a,b)=>a+b,0); let rv=Math.random()*t;
+  for(let i=0;i<active.length;i++){rv-=weights[i];if(rv<=0)return i;}
+  return active.length-1;
+}
+
+// ── Override spin ──
+function spin() {
+  if(spinning)return;
+  spinning=true;
+  const btn=document.getElementById('spinbtn');
+  btn.classList.add('spinning');
+  document.querySelectorAll('.mode-btn,.seg-btn,.edit-link').forEach(b=>b.disabled=true);
+  document.querySelectorAll('#ggrid .chip').forEach(c=>{c.style.pointerEvents='none';c.style.opacity='.4';});
+  for(let r=0;r<3;r++) document.getElementById('dc'+r).classList.remove('locked');
+  document.getElementById('overlay').classList.remove('visible');
+
+  const active = getActiveFoods();
+  if (active.length < 3) { spinning=false; btn.classList.remove('spinning'); document.querySelectorAll('.mode-btn,.seg-btn,.edit-link').forEach(b=>b.disabled=false); alert(TRANSLATIONS[currentLang].minItems); return; }
+
+  const winIdx  = pickWeighted();
+  const winFood = active[winIdx];
+  const ANF     = active.length;
+  const AR      = 220;
+
+  // Build each reel with a different shuffle, but ensure winFood is at position winIdx
+  const reelOrders = [];
+  for(let r=0;r<3;r++){
+    // Shuffle all items except winFood, then insert winFood at winIdx
+    const others = active.filter((_,i)=>i!==winIdx);
+    const shuffled = shuffleArray(others);
+    // Insert winFood at winIdx position
+    shuffled.splice(winIdx, 0, winFood);
+    reelOrders.push(shuffled);
+  }
+
+  for(let r=0;r<3;r++){
+    const order = reelOrders[r];
+    const nFill = Math.max(ANF, Math.ceil(MIN_FACES/ANF)*ANF);
+    const AANGLE = 360/nFill;
+    anchors[r].innerHTML='';
+    for(let i=0;i<nFill;i++){
+      const f=order[i%ANF]; const face=document.createElement('div'); face.className='drum-face';
+      face.innerHTML=`<span class="face-emoji">${f.emoji}</span><span class="face-label">${f.name}</span>`;
+      face.style.transform=`rotateX(${i*AANGLE}deg) translateZ(${AR}px)`;
+      anchors[r].appendChild(face);
+    }
+    drumRot[r]=0; anchors[r].style.transform='rotateX(0deg)';
+    document.getElementById('dc'+r).classList.remove('locked');
+  }
+
+  const laps=[4,5,6]; const DURS=[2000,2600,3200]; let doneCount=0;
+  function ease(t){return 1-Math.pow(1-t,4);}
+  for(let r=0;r<3;r++){
+    const AANGLE_R = 360 / Math.max(ANF, Math.ceil(MIN_FACES/ANF)*ANF);
+    const ri=r; const startRot=drumRot[ri];
+    const baseTarget=-(winIdx*AANGLE_R);
+    let endRot=baseTarget-laps[ri]*360;
+    while(endRot>startRot-laps[ri]*360) endRot-=360;
+    const dur=DURS[ri], t0=performance.now();
+    cancelAnimationFrame(rafIds[ri]);
+    (function go(r2,sR,eR,duration,start){
+      return function frame(now){
+        const p=Math.min((now-start)/duration,1), y=sR+(eR-sR)*ease(p);
+        drumRot[r2]=y; anchors[r2].style.transform=`rotateX(${y}deg)`;
+        if(p<1){rafIds[r2]=requestAnimationFrame(frame);return;}
+        drumRot[r2]=baseTarget-laps[r2]*360;
+        anchors[r2].style.transform=`rotateX(${drumRot[r2]}deg)`;
+        document.getElementById('dc'+r2).classList.add('locked');
+        doneCount++;
+        if(doneCount===3){spinning=false;btn.classList.remove('spinning');document.querySelectorAll('.mode-btn,.seg-btn,.edit-link').forEach(b=>b.disabled=false);document.querySelectorAll('#ggrid .chip').forEach(c=>{c.style.pointerEvents='';c.style.opacity='';});showResult(winFood);spawnConfetti();}
+      };
+    })(ri,startRot,endRot,dur,t0)(t0);
+  }
+}
+
+// ── Edit UI ──
+let editTab = 'food';
+let addProteinVal = 'meat';
+
+// food emoji pool
+const EMOJI_CATEGORIES = [
+  { label: '😀 פרצופים ואנשים', emojis: ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👾','🤖','😺','😸','😹','😻','😼','😽','🙀','😿','😾'] },
+  { label: '👋 ידיים וגוף', emojis: ['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄','🫦'] },
+  { label: '🧑 אנשים', emojis: ['👶','🧒','👦','👧','🧑','👱','👨','🧔','👩','🧓','👴','👵','🙍','🙎','🙅','🙆','💁','🙋','🧏','🙇','🤦','🤷','💆','💇','🚶','🧍','🧎','🏃','💃','🕺','🕴️','👯','🧖','🧗','🤸','🏇','🏊','🚴','🏋️','🤼','🤺','⛷️','🏂','🏌️','🤾','🏄','🚣','🧘'] },
+  { label: '🐶 חיות', emojis: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🐛','🦋','🐌','🐞','🐜','🪲','🦟','🦗','🕷️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🦣','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐈','🐓','🦃','🦤','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','🦔'] },
+  { label: '🌸 צמחים', emojis: ['💐','🌸','💮','🏵️','🌹','🥀','🌺','🌻','🌼','🌷','🌱','🪴','🌲','🌳','🌴','🌵','🎋','🎍','🍀','🎑','🍃','🍂','🍁','🍄','🐚','🪸','🪨','🌾','💧','🌊','🔥'] },
+  { label: '🍕 אוכל ושתייה', emojis: ['🍕','🍔','🌮','🌯','🥙','🥗','🥘','🫕','🍜','🍝','🍛','🍲','🍱','🍚','🍙','🍘','🍣','🍤','🥟','🧆','🍗','🍖','🥩','🥪','🌭','🥓','🧀','🥚','🍳','🥞','🧇','🫔','🥐','🥖','🍞','🫓','🥨','🥯','🧁','🍰','🎂','🍮','🍩','🍪','🍫','🍬','🍭','🍡','🥮','🍢','🍧','🍨','🍦','🥧','🍿','🥜','🌰','🍯','🥫','🧃','🥤','🧋','☕','🍵','🫖','🧉','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🍾','🧊','🥄','🍴','🍽️','🥢','🧂','🫙'] },
+  { label: '⚽ ספורט', emojis: ['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🏇','🧘','🏊','🚴','🧗','🚵'] },
+  { label: '🚗 תחבורה', emojis: ['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🏍️','🛵','🚲','🛴','🛺','🚁','🛸','✈️','🚀','🛩️','🪂','⛵','🚤','🛳️','⛴️','🚢','🚂','🚆','🚇','🚈','🚉','🚊','🚝','🚞','🚋','🚌','🚍','🚎'] },
+  { label: '⌚ חפצים', emojis: ['⌚','📱','💻','🖥️','🖨️','⌨️','🖱️','🖲️','🕹️','📷','📸','📹','🎥','📺','📻','📠','☎️','📞','🔦','💡','🕯️','🪔','🧯','🛢️','💰','💵','💳','🪙','💎','⚖️','🔑','🗝️','🔐','🔒','🔓','🔨','🪓','🔧','🪛','🔩','⚙️','🪤','🧲','🔫','💣','🪃','🏹','🗡️','🛡️','🪚','🔪','🗡️','🧰','🪝','🧲','🔬','🔭','📡','💊','💉','🩺','🩹','🩻','🪒','🧴','🧷','🪥','🧹','🧺','🪣','🧻','🚽','🚰','🛁','🪆','🧸','🪅','🎭','🎨','🖼️','🎪','🎠','🎡','🎢','🎪'] },
+  { label: '🌍 מקומות', emojis: ['🌍','🌎','🌏','🗺️','🧭','🌋','🏔️','⛰️','🗻','🏕️','🏖️','🏜️','🏝️','🏞️','🏟️','🏛️','🏗️','🏘️','🏚️','🏠','🏡','🏢','🏣','🏤','🏥','🏦','🏨','🏩','🏪','🏫','🏬','🏭','🏯','🏰','💒','🗼','🗽','⛪','🕌','🛕','🕍','⛩️','🕋','⛲','⛺','🌁','🌃','🌄','🌅','🌆','🌇','🌉','🌌','🌠','🎇','🎆','🌁'] },
+  { label: '💯 סמלים', emojis: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️','🉑','☢️','☣️','📴','📳','🈶','🈚','🈸','🈺','🈷️','✴️','🆚','💮','🉐','㊙️','㊗️','🈴','🈵','🈹','🈲','🅰️','🅱️','🆎','🆑','🅾️','🆘','❌','⭕','🛑','⛔','📛','🚫','💯','💢','♨️','🚷','🚯','🚳','🚱','🔞','📵','🚭','❗','❕','❓','❔','‼️','⁉️','🔅','🔆','📶','📳','📴','🔱','⚜️','🔰','♻️','✅','🈯','💹','❎','🌐','💠','Ⓜ️','🌀','💤','🏧','🚾','♿','🅿️','🛗','🈳','🈹','🚺','🚹','🚼','⚠️','🔰','🔱'] },
+];
+const FOOD_EMOJIS = EMOJI_CATEGORIES.flatMap(c => c.emojis);
+
+
+function buildEmojiGrid() {
+  const grid = document.getElementById('emojiGrid');
+  if (grid.children.length) return;
+  EMOJI_CATEGORIES.forEach(cat => {
+    const label = document.createElement('div'); label.className='emoji-category'; label.textContent=cat.label;
+    grid.appendChild(label);
+    cat.emojis.forEach(e => {
+      const btn = document.createElement('button'); btn.className='emoji-opt'; btn.textContent=e;
+      btn.onclick = () => { document.getElementById('addEmoji').textContent=e; closeEmojiPicker(); };
+      grid.appendChild(btn);
+    });
+  });
+}
+function pickEmoji(e) {
+  if(e) e.stopPropagation();
+  document.getElementById('emojiPicker').classList.toggle('open');
+}
+function closeEmojiPicker() { document.getElementById('emojiPicker').classList.remove('open'); }
+
+function openEdit() {
+  switchEditTab(currentMode);
+  buildEmojiGrid();
+  document.getElementById('editOverlay').classList.add('visible');
+  document.body.style.overflow='hidden';
+}
+function closeEdit() {
+  document.getElementById('editOverlay').classList.remove('visible');
+  document.body.style.overflow='';
+  closeEmojiPicker();
+  buildDrums(true);
+  for(let r=0;r<3;r++) document.getElementById('dc'+r).classList.remove('locked');
+}
+function closeEditOuter(e){ if(e.target===document.getElementById('editOverlay')) closeEdit(); }
+
+function switchEditTab(tab) {
+  editTab=tab;
+  document.getElementById('etFood').classList.toggle('active', tab==='food');
+  document.getElementById('etRest').classList.toggle('active', tab==='restaurant');
+  document.getElementById('editTitle').textContent = tab==='food' ? TRANSLATIONS[currentLang].editFoodTitle : TRANSLATIONS[currentLang].editRestTitle;
+  renderItemList();
+}
+
+function checkAddReady() {
+  const hasProtein = !!document.querySelector('#addProteinSeg .seg-btn.active');
+  const hasMode    = !!document.querySelector('#addModesSeg .seg-btn.active');
+  const name    = (document.getElementById('addName')?.value    || '').trim();
+  const cuisine = (document.getElementById('addCuisine')?.value || '').trim();
+  const desc    = (document.getElementById('addDesc')?.value    || '').trim();
+  const hasText = name.length >= 2 && cuisine.length >= 2 && desc.length >= 2;
+  const btn = document.getElementById('addBtnFull');
+  if (btn) btn.disabled = !(hasProtein && hasMode && hasText);
+}
+
+function setAddProtein(btn) {
+  document.querySelectorAll('#addProteinSeg .seg-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); addProteinVal = btn.dataset.val;
+}
+
+// ── Add item ──
+function addItem() {
+  const emoji  = document.getElementById('addEmoji').textContent.trim() || '🍽️';
+  const name   = document.getElementById('addName').value.trim();
+  if (!name) { document.getElementById('addName').focus(); return; }
+  const heavy  = 5;
+  const cost   = 5;
+  const cuisine = (document.getElementById('addCuisine').value.trim()) || 'Custom';
+  const desc    = document.getElementById('addDesc').value.trim() || `A custom item added by you.`;
+  const item   = {name, emoji, cuisine, desc, heavy, cost, protein:addProteinVal,
+    delivery:5,
+    modes: [...document.querySelectorAll('#addModesSeg .seg-btn.active')].map(b=>b.dataset.val)};
+  if(editTab==='food') customFood.push(item);
+  else customRest.push(item);
+  save();
+  document.getElementById('addName').value='';
+  document.getElementById('addCuisine').value='';
+  document.getElementById('addDesc').value='';
+  document.getElementById('addEmoji').textContent='🍽️';
+  // clear all selections
+  document.querySelectorAll('#addProteinSeg .seg-btn, #addModesSeg .seg-btn').forEach(b=>b.classList.remove('active'));
+  addProteinVal = 'meat';
+  checkAddReady(); // disables button again
+  renderItemList();
+}
+
+// ── משלוח modes helper ──
+// Returns ['delivery','goout'] array for an item.
+// Custom items store explicit modes[]; built-ins derive from delivery score.
+function getModes(f) {
+  if (Array.isArray(f.modes)) return f.modes;
+  const d = f.delivery || 5;
+  const m = [];
+  if (d <= 6) m.push('delivery');
+  if (d >= 4) m.push('goout');
+  return m.length ? m : ['delivery','goout'];
+}
+
+// ── Protein label ──
+function PROT_LABEL(key) {
+  const labels = {
+    he: {meat:'🥩 בשר', cheese:'🧀 גבינה', veggie:'🌿 צמחוני', fish:'🐟 דגים'},
+    en: {meat:'🥩 Meat', cheese:'🧀 Cheese', veggie:'🌿 Veggie', fish:'🐟 Fish'}
+  };
+  return (labels[currentLang]||labels.he)[key] || key;
+}
+const HEAVY_LABEL = v => v<=3?'קל':v<=6?'בינוני':'כבד';
+const COST_LABEL  = v => v<=3?'זול':v<=6?'בינוני':v<=8?'יקר':'יוקרתי';
+
+// ── Render item list ──
+window._editMap = {}; // key -> {f, isCustom, customIdx}
+let _editKey = 0;
+
+function renderItemList() {
+  const list     = document.getElementById('itemList');
+  list.innerHTML = '';
+  window._editMap = {};
+  const isFood   = editTab==='food';
+  const base     = isFood ? foodTypes : restaurants;
+  const disabled = isFood ? disabledFood : disabledRest;
+  const overrides= isFood ? overridesFood : overridesRest;
+  const custom   = isFood ? customFood : customRest;
+
+  function makeRow(f, on, isBuiltin, customIdx) {
+    const key = 'ek'+(++_editKey);
+    window._editMap[key] = {f, isCustom:!isBuiltin, customIdx: isBuiltin ? -1 : customIdx};
+    const row = document.createElement('div');
+    row.className = 'item-row' + (on ? '' : ' disabled');
+    row.innerHTML = `
+      <div class="item-main">
+        ${isBuiltin
+          ? `<button class="item-toggle ${on?'on':''}" onclick="toggleItem('${escQ(f.name)}',this)"></button>`
+          : `<span style="width:32px;flex-shrink:0"></span>`}
+        <span class="item-emoji-disp">${f.emoji}</span>
+        <div class="item-name-cuisine">
+          <span class="item-name-disp">${iName(f)}</span>
+          <span class="item-cuisine-disp">${iCuisine(f)}</span>
+        </div>
+        <div class="item-badges">
+          <span class="pbadge pb-prot">${PROT_LABEL(f.protein)||f.protein||''}</span>
+        </div>
+        <div class="item-actions">
+          <button class="item-edit-btn" data-key="${key}" onclick="toggleItemEdit(this)" title="ערוך">✏️</button>
+          ${isBuiltin
+            ? '<button class="item-del" disabled>–</button>'
+            : `<button class="item-del" onclick="deleteCustom(${customIdx})">✕</button>`}
+        </div>
+      </div>
+      <div class="item-edit-panel"></div>`;
+    return row;
+  }
+
+  // built-in
+  base.forEach(f => {
+    const on  = !disabled.has(f.name);
+    const eff = overrides[f.name] ? {...f,...overrides[f.name]} : f;
+    list.appendChild(makeRow(eff, on, true, -1));
+  });
+
+  // custom
+  custom.forEach((f,i) => list.appendChild(makeRow(f, true, false, i)));
+}
+
+function escQ(s){ return s.replace(/'/g,"\\'"); }
+
+// ── Inline param editor ──
+function toggleItemEdit(btn) {
+  const key = btn.dataset.key;
+  const entry = window._editMap[key];
+  if (!entry) return;
+  const {f, isCustom, customIdx} = entry;
+
+  const panel = btn.closest('.item-row').querySelector('.item-edit-panel');
+  if (panel.classList.contains('open')) { panel.classList.remove('open'); panel.innerHTML=''; return; }
+  document.querySelectorAll('.item-edit-panel.open').forEach(p=>{p.classList.remove('open');p.innerHTML='';});
+
+  function protBtn(val) {
+    const active = (f.protein===val) ? ' active' : '';
+    return `<button class="seg-btn prot-btn iep-prot-btn${active}" data-val="${val}">${PROT_LABEL(val)}</button>`;
+  }
+
+  const curModes = getModes(f);
+  function modeBtn(val, icon) {
+    const active = curModes.includes(val) ? ' active' : '';
+    return `<button class="seg-btn prot-btn iep-mode-btn${active}" data-val="${val}">${icon}</button>`;
+  }
+
+  panel.innerHTML = `
+    <div class="iep-row">
+      <span class="iep-label">שם</span>
+      <input class="iep-name" type="text" value="${f.name.replace(/"/g,'&quot;')}" maxlength="40">
+    </div>
+    <div class="iep-row">
+      <span class="iep-label">קטגוריה</span>
+      <input class="iep-cuisine" type="text" value="${(f.cuisine||'').replace(/"/g,'&quot;')}">
+    </div>
+    <div class="iep-row iep-row-desc">
+      <span class="iep-label">תיאור</span>
+      <textarea class="iep-desc" rows="3" maxlength="200">${(f.desc||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
+    </div>
+    <div class="iep-row">
+      <span class="iep-label">סוג אוכל</span>
+      <div class="iep-seg">
+        ${['meat','cheese','veggie','fish'].map(protBtn).join('')}
+      </div>
+    </div>
+    <div class="iep-row">
+      <span class="iep-label">משלוח</span>
+      <div class="iep-seg">
+        ${modeBtn('delivery','🛵')} ${modeBtn('goout','🚶')}
+      </div>
+    </div>
+    <button class="iep-save" data-key="${key}">שמור</button>`;
+
+  // wire protein buttons (single select)
+  panel.querySelectorAll('.iep-prot-btn').forEach(b => {
+    b.onclick = () => { panel.querySelectorAll('.iep-prot-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); };
+  });
+  // wire mode buttons (multi select)
+  panel.querySelectorAll('.iep-mode-btn').forEach(b => {
+    b.onclick = () => b.classList.toggle('active');
+  });
+
+  // wire save
+  panel.querySelector('.iep-save').onclick = () => saveItemEdit(panel, key);
+
+  panel.classList.add('open');
+}
+
+function saveItemEdit(panel, key) {
+  const entry = window._editMap[key];
+  if (!entry) return;
+  const {f, isCustom, customIdx} = entry;
+
+  const newName = panel.querySelector('.iep-name').value.trim() || f.name;
+  const cuisine = panel.querySelector('.iep-cuisine').value.trim();
+  const desc    = panel.querySelector('.iep-desc').value.trim();
+  const protBtn = panel.querySelector('.iep-prot-btn.active');
+  const protein = protBtn ? protBtn.dataset.val : (f.protein||'meat');
+  const modes   = [...panel.querySelectorAll('.iep-mode-btn.active')].map(b=>b.dataset.val);
+
+  const updates = {cuisine, protein, desc, modes};
+
+  if (isCustom) {
+    const arr = editTab==='food' ? customFood : customRest;
+    arr[customIdx] = {...arr[customIdx], ...updates, name: newName};
+  } else {
+    // For built-ins: store name override separately, keep original name as key
+    const ovMap = editTab==='food' ? overridesFood : overridesRest;
+    ovMap[f.name] = {...(ovMap[f.name]||{}), ...updates, displayName: newName};
+  }
+  save();
+  panel.classList.remove('open'); panel.innerHTML='';
+  renderItemList();
+}
+
+function toggleItem(name, btn) {
+  const disabled = editTab==='food' ? disabledFood : disabledRest;
+  const row = btn.closest('.item-row');
+  if(disabled.has(name)){
+    disabled.delete(name); btn.classList.add('on'); row.classList.remove('disabled');
+  } else {
+    disabled.add(name); btn.classList.remove('on'); row.classList.add('disabled');
+  }
+  save();
+}
+
+function deleteCustom(idx) {
+  if(editTab==='food') customFood.splice(idx,1); else customRest.splice(idx,1);
+  save(); renderItemList();
+}
+// ── LANGUAGE SYSTEM ──
+const TRANSLATIONS = {
+  he: {
+    title:'רולטת צהריים', subtitle:'מה ההעדפות שלך לא.צ.?',
+    proteinLabel:'סוג אוכל', deliveryLabel:'משלוח',
+    proteinHint:'🥩 בשר, 🧀 גבינה, 🌿 צמחוני, 🐟 דגים',
+    proteinHintAll:'🥩 בשר, 🧀 גבינה, 🌿 צמחוני, 🐟 דגים',
+    proteinHintNone:'לא נבחר — כולל את כל סוגי החלבון',
+    editList:'✏️ ערוך רשימה',
+    modeFoodBtn:'🍕 סוג אוכל', modeRestBtn:'🏪 מסעדה',
+    tabFood:'🍕 סוג אוכל', tabRest:'🏪 מסעדות',
+    addTitle:'הוסף פריט חדש',
+    namePh:'שם…', cuisinePh:'קטגוריה (למשל איטלקי, מזון מהיר...)', descPh:'תיאור — מה מיוחד כאן?',
+    addProteinLabel:'סוג אוכל', addDeliveryLabel:'משלוח',
+    addBtn:'+ הוסף פריט', editNote:'השינויים נשמרים אוטומטית בדפדפן (localStorage) — יישמרו גם לאחר רענון הדף',
+    spinMain:'יאללה, מה אוכלים?', spinSub:'היום קצר',
+    resultKicker:'✦ ארוחת הצהריים המנצחת ✦',
+    galleryLabel:'— סיבובים קודמים —', footer:'נבנה ב-',
+    editFoodTitle:'ערוך רשימת אוכל', editRestTitle:'ערוך רשימת מסעדות',
+    langBtn:'EN', dir:'rtl', lang:'he',
+    saveBtn:'שמור',
+    minItems:'יש להפעיל לפחות 3 פריטים כדי לסובב!',
+  },
+  en: {
+    title:'Lunch Roulette', subtitle:'What are your preferences?',
+    proteinLabel:'Food Type', deliveryLabel:'Delivery',
+    proteinHint:'🥩 Meat, 🧀 Cheese, 🌿 Veggie, 🐟 Fish',
+    proteinHintAll:'🥩 Meat, 🧀 Cheese, 🌿 Veggie, 🐟 Fish',
+    proteinHintNone:'None selected — all types included',
+    editList:'✏️ Edit List',
+    modeFoodBtn:'🍕 Food Type', modeRestBtn:'🏪 Restaurant',
+    tabFood:'🍕 Food Types', tabRest:'🏪 Restaurants',
+    addTitle:'Add New Item',
+    namePh:'Name…', cuisinePh:'Cuisine (e.g. Italian, Fast Food...)', descPh:'Description — what makes it special?',
+    addProteinLabel:'Food Type', addDeliveryLabel:'Delivery',
+    addBtn:'+ Add Item', editNote:'Changes save automatically in the browser (localStorage)',
+    spinMain:"Yalla, what's for lunch?", spinSub:'Time is short',
+    resultKicker:"✦ Today's Winning Lunch ✦",
+    galleryLabel:'— Previous Spins —', footer:'Built with',
+    editFoodTitle:'Edit Food List', editRestTitle:'Edit Restaurant List',
+    langBtn:'עב', dir:'ltr', lang:'en',
+    saveBtn:'Save',
+    minItems:'Please enable at least 3 items to spin!',
+  }
+};
+
+let currentLang = localStorage.getItem('lr_lang') || 'he';
+
+function applyLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('lr_lang', lang);
+  const t = TRANSLATIONS[lang];
+
+  // html dir + lang
+  document.documentElement.setAttribute('lang', t.lang);
+  document.documentElement.setAttribute('dir', t.dir);
+
+  // text nodes
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+
+  // placeholders
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (t[key] !== undefined) el.placeholder = t[key];
+  });
+
+  // lang button
+  const lb = document.getElementById('langBtn');
+  if (lb) { lb.textContent = t.langBtn; lb.setAttribute('data-lang', lang==='he'?'en':'he'); }
+
+  // edit title (dynamic)
+  const et = document.getElementById('editTitle');
+  if (et) et.textContent = editTab === 'food' ? t.editFoodTitle : t.editRestTitle;
+
+  // edit tabs
+  const etf = document.getElementById('etFood');
+  const etr = document.getElementById('etRest');
+  if (etf) etf.textContent = t.tabFood;
+  if (etr) etr.textContent = t.tabRest;
+
+  // save buttons inside item edit panels
+  document.querySelectorAll('.iep-save').forEach(b => { b.textContent = t.saveBtn; });
+  // re-render gallery with new language
+  updateGallery();
+  // re-render edit list if open
+  if (document.getElementById('editOverlay').classList.contains('visible')) renderItemList();
+}
+
+function toggleLang() {
+  applyLang(currentLang === 'he' ? 'en' : 'he');
+}
+
+// Apply on load
+applyLang(currentLang);
+
+</script>
+</body>
+</html>
